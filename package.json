@@ -1,1 +1,1 @@
-{"name":"receipts","type":"module","private":true,"engines":{"node":">=20"},"scripts":{"test":"node --test"}}
+{"name":"receipts","type":"module","private":true,"engines":{"node":">=20"},"scripts":{"test":"node --test","check":"node cli.js"}}

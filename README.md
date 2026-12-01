@@ -84,7 +84,9 @@ Replace word overlap with a small local natural language inference (NLI) model, 
 
 ## How I used Codex
 
-_To be written by me._
+I asked Codex for a plan before any code and pushed back on it. Its first design used exact sentence-structure matching, which marked obviously correct answers as unsupported and missed negations inside lists ("Personalised items **and** gift cards cannot…"). I kept its safety ideas (abstaining when unsure, character offsets, safe text rendering) and moved it to weighted word matching plus number and negation checks.
+
+I wrote the labelled cases first and had Codex tune the checker against them, with one rule: fix the checker, never the expected answers. Testing beyond those cases exposed a real bug: a policy pasted as one paragraph made true claims look contradicted. I had Codex match against sentences instead, and added the failures I couldn't fix in an hour as documented known failures.
 
 ## Files
 

@@ -1,0 +1,7 @@
+# private notes — never push
+BRIEF.md
+safeai-takehome-kit.md
+
+.DS_Store
+node_modules/
+.env

@@ -4,7 +4,7 @@ Every claim in an AI answer needs a receipt. Receipts checks each claim against 
 
 **Live demo:** [sid3github.github.io/receipts](https://sid3github.github.io/receipts/)
 
-![Receipts screenshot](docs/screenshot.png)
+![Receipts: reference policy, live verdicts, and an inline claim receipt](docs/screenshot.png)
 
 ## Run it
 
@@ -17,8 +17,15 @@ node cli.js examples/policy.txt examples/answer-mixed.txt --json
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-The browser needs a local server for ES modules. Repeat `--require "fact"` on the CLI to flag omitted required facts.
+The browser needs a local server for ES modules. The mixed example loads first; choose **Start fresh** to paste your own text. Results update automatically. Select a claim to see its receipt; **Must mention** adds required facts. Repeat `--require "fact"` on the CLI to flag omitted required facts.
 CLI exits: `0` when every claim is supported and nothing is missing; `1` otherwise; `2` for usage or file errors.
+
+## Publish on GitHub Pages
+
+- Run `node --test` before publishing. `.github/workflows/test.yml` repeats the checks on Node 20 for pushes to `main` and pull requests, with no install or build step.
+- For a project-path preview, serve the parent folder and open `http://localhost:8000/receipts/`. `site.test.js` also checks the published URLs, relative asset paths, module imports, and README image.
+- In [Settings → Pages](https://github.com/sid3github/receipts/settings/pages), use **Deploy from a branch → main → / (root)** with **Enforce HTTPS** enabled. The address is **https://sid3github.github.io/receipts/**. Leave **Custom domain** blank; no `CNAME` file is needed.
+- Push the tested changes to `main`, wait for **pages-build-deployment** in [Actions](https://github.com/sid3github/receipts/actions), then open the live demo and its **Accuracy & limits** tab. Branch publishing runs separately from the Tests workflow; it does not wait for that check.
 
 ## How it decides
 
@@ -54,7 +61,7 @@ Actual results from `node --test`, with verdicts in claim order:
 | 14. Without is not a negation | NOT_SUPPORTED | CONTRADICTED | KNOWN FAILURE |
 
 **10/10 regular cases pass, 4 known failures documented.** Case 8 also checks the missing packaging requirement.
-Three additional tests cover paragraph policies, evidence offsets, and empty answers: 17 tests total, 13 pass, 0 fail, 4 TODO. The run exits `0`.
+Three checker tests cover paragraph policies, evidence offsets, and empty answers. Three site tests cover publishing URLs, asset paths, and the README image: **20 tests total, 16 pass, 0 fail, 4 TODO**. The run exits `0`.
 Known failures execute the original assertions with TODO reasons; their expected values are unchanged.
 
 ## Where it gets it wrong
@@ -93,14 +100,18 @@ I wrote the labelled cases first and had Codex tune the checker against them, wi
 - `checker.js` — shared pure checking logic, segmentation, scores, verdicts, and missing facts.
 - `cases.js` — reference policy and 14 labelled cases shared by tests and the page.
 - `checker.test.js` — case assertions, four TODOs, three extra checks, and the results table.
+- `site.test.js` — pre-publish checks for site URLs, relative assets, and the README screenshot.
+- `.github/workflows/test.yml` — Node 20 checks on pushes and pull requests; no install step.
 - `cli.js` — file input, human or JSON output, required facts, and exit codes.
 - `package.json` — ES module configuration, Node requirement, and test/check scripts; no dependencies.
 - `index.html` — static page structure and accessible controls.
 - `app.js` — live checks, example loading, highlighting, receipt interaction, and browser case results.
 - `style.css` — responsive layout, receipt styling, and system light/dark mode.
+- `PRODUCT.md` — product purpose, constraints, and accessibility requirements.
+- `DESIGN.md` — visual system and review workflow for the page.
 - `examples/policy.txt` — seven-sentence reference policy.
 - `examples/answer-supported.txt` — supported CLI example.
 - `examples/answer-unsupported.txt` — unsupported CLI example.
 - `examples/answer-mixed.txt` — mixed CLI example.
-- `docs/screenshot.png` — screenshot of the live page.
+- `docs/screenshot.png` — current interface captured from the GitHub Pages project-path preview.
 - `README.md` — setup, method, observed results, and limitations.

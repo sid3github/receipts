@@ -5,3 +5,6 @@ safeai-takehome-kit.md
 .DS_Store
 node_modules/
 .env
+
+# local design review artifacts
+.impeccable/

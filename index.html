@@ -4,63 +4,101 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Check each claim in an AI answer against its policy. Inspect the receipts and the checker's limitations.">
+  <meta name="description" content="Check every claim in an AI answer against your policy. See the verdict and follow the evidence.">
   <title>Receipts — Every claim needs a receipt</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z"/><path d="m9 9 2 2 4-4M9 15h6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3v.2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-source" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-answer" viewBox="0 0 24 24"><path d="M20 4H4v13h5l3 4 3-4h5V4ZM8 9h8m-8 4h5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-10H4v16h16v-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs></svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="Receipts home"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg></span>Receipts<span class="brand-period">.</span></a>
+      <nav class="tabs" role="tablist" aria-label="Receipts views">
+        <button id="check-tab" type="button" role="tab" aria-selected="true" aria-controls="check-panel">Checker</button>
+        <button id="cases-tab" type="button" role="tab" aria-selected="false" aria-controls="cases-panel" tabindex="-1">Accuracy & limits</button>
+      </nav>
+      <a class="header-link" href="https://github.com/sid3github/receipts">View on GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    </div>
+  </header>
+
   <main class="workspace">
-    <header class="masthead">
-      <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span><h1>Receipts<span class="brand-period">.</span></h1></div>
-      <p class="tagline">Every claim in an AI answer needs a receipt.</p>
-      <p class="intro">Paste a policy and an AI answer, then select a claim to inspect its receipt.</p>
+    <header class="intro">
+      <h1>Every claim deserves <span>a receipt.</span></h1>
+      <p>Paste a policy and an AI answer. Find out what holds up.</p>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="Receipts views">
-      <button id="check-tab" type="button" role="tab" aria-selected="true" aria-controls="check-panel">Check an answer</button>
-      <button id="cases-tab" type="button" role="tab" aria-selected="false" aria-controls="cases-panel" tabindex="-1">How well does it work?</button>
-    </nav>
-
     <section id="check-panel" role="tabpanel" aria-labelledby="check-tab">
-      <section class="examples" aria-labelledby="examples-heading">
-        <h2 id="examples-heading" class="small-heading">Try an example</h2>
+      <section class="examples" aria-label="Example answers">
+        <span class="examples-label">Take it for a spin</span>
         <div id="example-chips" class="chips"></div>
+        <details id="more-examples" class="more-examples"><summary><span id="more-example-label">All examples</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div id="extra-chips" class="extra-chips"></div></details>
+        <button id="clear-inputs" type="button" class="text-button">Start fresh <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
       </section>
 
-      <div class="editors two-columns">
-        <div><label for="policy-input">Policy</label><textarea id="policy-input" spellcheck="false" placeholder="Paste the reference policy here…"></textarea></div>
-        <div><label for="answer-input">AI answer</label><textarea id="answer-input" spellcheck="false" placeholder="Paste the answer you want to check…"></textarea></div>
+      <div class="workbench">
+        <section class="input-pane" aria-label="Text to compare">
+          <div class="pane-heading"><h2>Your content</h2><span id="example-status">Example loaded</span></div>
+          <div class="editor policy-editor">
+            <div class="editor-heading"><label for="policy-input"><svg class="icon" aria-hidden="true"><use href="#i-source"/></svg>Reference policy</label><span id="policy-count" class="field-hint"></span></div>
+            <textarea id="policy-input" spellcheck="false" aria-describedby="policy-help" placeholder="Paste the policy you want to check against…"></textarea>
+            <p id="policy-help" class="field-help">The source your answer should stick to.</p>
+          </div>
+          <div class="editor answer-editor">
+            <div class="editor-heading"><label for="answer-input"><svg class="icon" aria-hidden="true"><use href="#i-answer"/></svg>AI answer</label><span id="answer-count" class="field-hint"></span></div>
+            <textarea id="answer-input" spellcheck="false" aria-describedby="answer-help" placeholder="Paste an AI answer here. Each claim gets checked automatically."></textarea>
+            <p id="answer-help" class="field-help">Edit either text. The review updates as you type.</p>
+          </div>
+          <details id="required-details" class="required-section">
+            <summary><span>Must mention</span><span class="optional-label">Optional</span><span id="missing-count" class="missing-count"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+            <label for="required-input">Add one required fact per line.</label>
+            <textarea id="required-input" rows="3" placeholder="e.g. Items must be unused and in their original packaging."></textarea>
+          </details>
+          <div class="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Your text stays in your browser.</div>
+        </section>
+
+        <section class="review" aria-labelledby="answer-heading">
+          <header class="review-header">
+            <div class="review-heading"><h2 id="answer-heading">Answer review</h2><span class="live-state"><span class="live-dot" aria-hidden="true"></span><span id="live-label">Live</span></span></div>
+            <div class="review-status"><p id="review-title"></p><span id="grounding-stamp" class="grounding-stamp"></span></div>
+            <p id="score-summary" role="status" aria-live="polite"></p>
+            <div id="score-bar" class="score-bar" aria-hidden="true"></div>
+          </header>
+          <div class="claims-heading"><h3>Answer, checked</h3><span id="claims-hint">Select a claim for its receipt</span></div>
+          <div id="checked-answer" class="answer-paper"></div>
+          <section id="inspector" class="inspector" aria-label="Claim evidence" hidden>
+            <div id="receipt" class="receipt" role="region" aria-label="Selected claim receipt"></div>
+            <details id="policy-details" class="policy-details"><summary>See it in the policy <span id="policy-sentence-count"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div id="checked-policy" class="policy-paper"></div></details>
+          </section>
+          <div id="missing-facts" class="missing-facts" aria-live="polite"></div>
+          <div class="review-note"><svg class="icon" aria-hidden="true"><use href="#i-receipt"/></svg><p><strong>No receipt ≠ false.</strong> It means the policy doesn’t establish the claim.</p></div>
+        </section>
       </div>
-
-      <section class="score-strip" aria-label="Check summary">
-        <div class="score-content"><p id="score-summary" role="status" aria-live="polite"></p><div id="score-bar" class="score-bar" aria-hidden="true"></div></div>
-        <span id="grounding-stamp" class="grounding-stamp"></span>
-      </section>
-
-      <div class="results-heading"><h2>Follow the claim. Find the receipt.</h2><p>Hover or focus to inspect. Enter or click to pin. Esc to unpin.</p></div>
-      <div class="two-columns results">
-        <section aria-labelledby="answer-heading"><h3 id="answer-heading">Answer, checked</h3><div id="checked-answer" class="answer-paper"></div><p class="support-note">“No receipt” means support wasn’t established. It doesn’t mean the claim is false.</p></section>
-        <section aria-labelledby="policy-heading"><h3 id="policy-heading">Policy</h3><div id="checked-policy" class="policy-paper"></div><div id="receipt" class="receipt" role="region" aria-label="Selected claim receipt"></div></section>
-      </div>
-
-      <details id="required-details" class="required-section">
-        <summary>Must mention <span>(optional)</span></summary>
-        <label for="required-input">One required fact per line</label>
-        <textarea id="required-input" rows="3" placeholder="e.g. Items must be unused and in their original packaging."></textarea>
-        <div id="missing-facts" class="missing-facts" aria-live="polite"></div>
-      </details>
+      <a id="mobile-review-link" class="mobile-review-link" href="#answer-heading" hidden><span>View review</span><span id="mobile-review-count"></span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <div class="workspace-footnote"><span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>No sign-up. No uploads. Just your words.</span><span>Tab to explore <kbd>↵</kbd> to pin <kbd>esc</kbd> to unpin</span></div>
     </section>
 
     <section id="cases-panel" role="tabpanel" aria-labelledby="cases-tab" hidden>
-      <div class="evaluation-heading"><h2>Show the working.</h2><p>A small set of checks, including the places this word-matching approach gets it wrong.</p></div>
+      <header class="evaluation-heading"><h1>A checker you can check.</h1><p>Every example, every verdict, and the places word matching falls short.</p></header>
       <p id="evaluation-summary" class="evaluation-summary"></p>
-      <table class="case-table"><caption>Expected verdicts compared with the checker’s actual verdicts</caption><thead><tr><th scope="col">Case</th><th scope="col">Expected</th><th scope="col">Got</th><th scope="col">Result</th></tr></thead><tbody id="case-results"></tbody></table>
+      <div class="table-wrap"><table class="case-table"><caption>Expected verdicts compared with actual results</caption><thead><tr><th scope="col">Case</th><th scope="col">Expected</th><th scope="col">Got</th><th scope="col">Result</th></tr></thead><tbody id="case-results"></tbody></table></div>
       <p class="shared-note">Same checker.js the CLI and tests use.</p>
     </section>
-
-    <footer><span>Receipts · A little less taking AI at its word.</span><a href="https://github.com/sid3github/receipts">View on GitHub</a></footer>
+    <footer><span>Every claim in an AI answer needs a receipt.</span><a href="https://github.com/sid3github/receipts">GitHub <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></footer>
     <noscript>Enable JavaScript to check an answer. Receipts runs entirely in your browser.</noscript>
   </main>
 </body>

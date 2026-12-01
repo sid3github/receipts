@@ -5,8 +5,8 @@ const STOPWORDS = new Set(`a an the i you your we our they their them it its thi
   being is are was were do does did have has had will would should could shall
   not no never cannot without`.split(/\s+/));
 
-// Preserve source spans so a UI can highlight claims without reconstructing pasted text.
-export function splitSegments(text) {
+// Preserve highlight spans, and keep reference conditions together while allowing finer answer claims.
+export function splitSegments(text, { splitClauses = true } = {}) {
   const protectedDots = new Set();
   for (const match of text.matchAll(/\b(?:e\.g\.|i\.e\.|Mr\.|Mrs\.|Ms\.|Dr\.|vs\.)/gi)) {
     for (let i = 0; i < match[0].length; i++) {
@@ -23,7 +23,8 @@ export function splitSegments(text) {
       segments.push({ text: text.slice(start + prefix, trimmedEnd), start: start + prefix, end: trimmedEnd });
     }
   };
-  for (const match of text.matchAll(/,\s+(?:and|but)\s+|[.!?;]|\r?\n/gi)) {
+  const boundaries = splitClauses ? /,\s+(?:and|but)\s+|[.!?;]|\r?\n/gi : /[.!?]|\r?\n/g;
+  for (const match of text.matchAll(boundaries)) {
     const i = match.index;
     if (i < start) continue;
     if (match[0] === '.' && (protectedDots.has(i) ||
@@ -82,10 +83,13 @@ export function scoreLine(claimWords, lineWords, weights, unseenWeight) {
 // Only sufficiently relevant evidence can establish support or expose a numeric/polarity mismatch.
 export function verdictFor(claim, line, score) {
   if (!line || score < THRESHOLD) {
-    return { verdict: 'NOT_SUPPORTED', reason: 'No policy line establishes this claim (coverage below threshold).' };
+    return { verdict: 'NOT_SUPPORTED', reason: 'No policy sentence establishes this claim (coverage below threshold).' };
   }
   const actual = numbers(claim);
   const allowed = numbers(line.text);
+  if (actual.length && !allowed.length) {
+    return { verdict: 'NOT_SUPPORTED', reason: 'Policy gives no number for this' };
+  }
   if (actual.some(value => !allowed.includes(value))) {
     return { verdict: 'CONTRADICTED', reason: `Answer says ${actual.join(', ')}; policy says ${allowed.join(', ') || 'no matching number'}.` };
   }
@@ -104,27 +108,28 @@ function conflicts(best, line) {
 
 // Share one deterministic pipeline across callers and keep required-fact coverage separate from truth.
 export function checkAnswer(reference, answer, { required = [] } = {}) {
-  const lines = reference.split(/\r?\n/).map((text, i) => ({ line: i + 1, text, words: tokens(text) }))
-    .filter(line => line.text.trim());
+  const sentences = splitSegments(reference, { splitClauses: false })
+    .map((segment, i) => ({ ...segment, sentence: i + 1, words: tokens(segment.text) }));
   const weights = new Map();
-  for (const line of lines) {
+  for (const line of sentences) {
     for (const word of line.words) weights.set(word, (weights.get(word) || 0) + 1);
   }
-  for (const [word, count] of weights) weights.set(word, 1 + Math.log((lines.length + 1) / (count + 1)));
-  const unseenWeight = 1 + Math.log(lines.length + 1);
+  for (const [word, count] of weights) weights.set(word, 1 + Math.log((sentences.length + 1) / (count + 1)));
+  const unseenWeight = 1 + Math.log(sentences.length + 1);
   const claims = splitSegments(answer).map(segment => {
     const words = tokens(segment.text);
     let best = null;
     let score = 0;
-    for (const line of lines) {
+    for (const line of sentences) {
       const candidate = scoreLine(words, line.words, weights, unseenWeight);
       if (!best || candidate > score) { best = line; score = candidate; }
     }
     let result = verdictFor(segment.text, best, score);
-    if (score >= THRESHOLD && lines.some(line => conflicts(best, line))) {
+    if (score >= THRESHOLD && sentences.some(line => conflicts(best, line))) {
       result = { verdict: 'NOT_SUPPORTED', reason: 'Reference contains conflicting versions of this fact; unsure.' };
     }
-    return { ...segment, ...result, score, evidence: best ? { line: best.line, text: best.text } : null };
+    const evidence = best ? { sentence: best.sentence, start: best.start, end: best.end, text: best.text } : null;
+    return { ...segment, ...result, score, evidence };
   });
   const missing = required.filter(fact => !claims.some(claim =>
     scoreLine(tokens(fact), tokens(claim.text), weights, unseenWeight) >= THRESHOLD));

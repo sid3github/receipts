@@ -96,4 +96,20 @@ export const cases = [
     knownFailure: true,
     why: "no unit conversion, so 2 days vs 48 hours looks like a contradiction",
   },
+  {
+    id: 13,
+    name: "Flipped comparison",
+    answer: "Orders over ₹2,000 have a ₹99 return fee taken from the refund.",
+    expected: ["CONTRADICTED"],
+    knownFailure: true,
+    why: "over/under are ignored as stopwords, so a reversed condition looks supported — a false SUPPORTED, the most dangerous failure",
+  },
+  {
+    id: 14,
+    name: "Without is not a negation",
+    answer: "Customers can return most items within 30 days of delivery without a receipt.",
+    expected: ["NOT_SUPPORTED"],
+    knownFailure: true,
+    why: "'without' is counted as negation, so an extra condition looks like a contradiction",
+  },
 ];

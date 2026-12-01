@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Check each claim in an AI answer against its policy. Inspect the receipts and the checker's limitations.">
+  <title>Receipts — Every claim needs a receipt</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="workspace">
+    <header class="masthead">
+      <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span><h1>Receipts<span class="brand-period">.</span></h1></div>
+      <p class="tagline">Every claim in an AI answer needs a receipt.</p>
+      <p class="intro">Paste a policy and an AI answer, then select a claim to inspect its receipt.</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Receipts views">
+      <button id="check-tab" type="button" role="tab" aria-selected="true" aria-controls="check-panel">Check an answer</button>
+      <button id="cases-tab" type="button" role="tab" aria-selected="false" aria-controls="cases-panel" tabindex="-1">How well does it work?</button>
+    </nav>
+
+    <section id="check-panel" role="tabpanel" aria-labelledby="check-tab">
+      <section class="examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading" class="small-heading">Try an example</h2>
+        <div id="example-chips" class="chips"></div>
+      </section>
+
+      <div class="editors two-columns">
+        <div><label for="policy-input">Policy</label><textarea id="policy-input" spellcheck="false" placeholder="Paste the reference policy here…"></textarea></div>
+        <div><label for="answer-input">AI answer</label><textarea id="answer-input" spellcheck="false" placeholder="Paste the answer you want to check…"></textarea></div>
+      </div>
+
+      <section class="score-strip" aria-label="Check summary">
+        <div class="score-content"><p id="score-summary" role="status" aria-live="polite"></p><div id="score-bar" class="score-bar" aria-hidden="true"></div></div>
+        <span id="grounding-stamp" class="grounding-stamp"></span>
+      </section>
+
+      <div class="results-heading"><h2>Follow the claim. Find the receipt.</h2><p>Hover or focus to inspect. Enter or click to pin. Esc to unpin.</p></div>
+      <div class="two-columns results">
+        <section aria-labelledby="answer-heading"><h3 id="answer-heading">Answer, checked</h3><div id="checked-answer" class="answer-paper"></div><p class="support-note">“No receipt” means support wasn’t established. It doesn’t mean the claim is false.</p></section>
+        <section aria-labelledby="policy-heading"><h3 id="policy-heading">Policy</h3><div id="checked-policy" class="policy-paper"></div><div id="receipt" class="receipt" role="region" aria-label="Selected claim receipt"></div></section>
+      </div>
+
+      <details id="required-details" class="required-section">
+        <summary>Must mention <span>(optional)</span></summary>
+        <label for="required-input">One required fact per line</label>
+        <textarea id="required-input" rows="3" placeholder="e.g. Items must be unused and in their original packaging."></textarea>
+        <div id="missing-facts" class="missing-facts" aria-live="polite"></div>
+      </details>
+    </section>
+
+    <section id="cases-panel" role="tabpanel" aria-labelledby="cases-tab" hidden>
+      <div class="evaluation-heading"><h2>Show the working.</h2><p>A small set of checks, including the places this word-matching approach gets it wrong.</p></div>
+      <p id="evaluation-summary" class="evaluation-summary"></p>
+      <table class="case-table"><caption>Expected verdicts compared with the checker’s actual verdicts</caption><thead><tr><th scope="col">Case</th><th scope="col">Expected</th><th scope="col">Got</th><th scope="col">Result</th></tr></thead><tbody id="case-results"></tbody></table>
+      <p class="shared-note">Same checker.js the CLI and tests use.</p>
+    </section>
+
+    <footer><span>Receipts · A little less taking AI at its word.</span><a href="https://github.com/sid3github/receipts">View on GitHub</a></footer>
+    <noscript>Enable JavaScript to check an answer. Receipts runs entirely in your browser.</noscript>
+  </main>
+</body>
+</html>

@@ -30,8 +30,11 @@ function printHuman({ claims, missing, summary }) {
   for (const claim of claims) {
     console.log(`${labels[claim.verdict]} ${JSON.stringify(claim.text)}`);
     const evidence = claim.evidence;
-    const source = evidence ? `policy sentence ${evidence.sentence}: ${evidence.text}` : 'no policy evidence';
-    console.log(`  ${source} | ${claim.reason} | score: ${(claim.score * 100).toFixed(1)}%`);
+    const percentage = `${(claim.score * 100).toFixed(1)}%`;
+    const source = claim.verdict === 'NOT_SUPPORTED'
+      ? (evidence && claim.score > 0 ? `closest: policy sentence ${evidence.sentence} (${percentage})` : 'no related policy sentence')
+      : (evidence ? `policy sentence ${evidence.sentence}: ${evidence.text}` : 'no policy evidence');
+    console.log(`  ${source} | ${claim.reason} | score: ${percentage}`);
   }
   if (missing.length) {
     console.log('Missing:');
